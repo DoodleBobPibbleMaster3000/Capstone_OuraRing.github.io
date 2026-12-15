@@ -1,4 +1,23 @@
-"""Oura API v2 client with OAuth2 support."""
+"""Oura API v2 client with OAuth2 support.
+
+Setup and run
+-------------
+1. Use Python 3.10 or newer.
+2. Install the optional requests package for a faster HTTP implementation:
+       python3 -m pip install requests
+   The file will use only Python's standard library if requests is not installed.
+3. Set an access token in the shell before running:
+       export OURA_ACCESS_TOKEN="your_personal_access_token"
+   Never put the token directly in this source file or commit it to Git.
+4. Optionally set a descriptive User-Agent:
+       export OURA_USER_AGENT="YourAppName/1.0"
+5. Run the example from the directory that contains this file:
+       python3 Oura.py
+
+The request dates in the example's __main__ block can be changed to an inclusive
+ISO-8601 date range (YYYY-MM-DD). Use the OAuth2 helper classes instead of a
+personal access token when the application needs to authorize other users.
+"""
 
 from __future__ import annotations
 
@@ -434,6 +453,9 @@ class OuraClient:
 
 
 if __name__ == "__main__":
+    # Run this example only after exporting OURA_ACCESS_TOKEN in the shell.
+    # For production, pass the token explicitly to OuraClient(access_token=...)
+    # and keep it out of source control.
     with OuraClient() as oura:
         for record in oura.get_daily_sleep(
             start_date="2023-01-01", end_date="2023-01-07"
