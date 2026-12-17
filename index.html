@@ -1,19 +1,197 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
   <head>
-    <title>Oura API</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Oura Health Dashboard</title>
+    <style>
+      :root {
+        color-scheme: light;
+        font-family: Arial, sans-serif;
+        background: #f4f6f8;
+        color: #172b4d;
+      }
+
+      body {
+        max-width: 960px;
+        margin: 0 auto;
+        padding: 24px;
+      }
+
+      nav {
+        display: flex;
+        gap: 18px;
+        margin-bottom: 32px;
+      }
+
+      nav a {
+        color: #3157d5;
+        font-weight: 700;
+      }
+
+      .controls,
+      .cards {
+        display: grid;
+        gap: 16px;
+      }
+
+      .controls {
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        margin-bottom: 20px;
+      }
+
+      .cards {
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      }
+
+      label {
+        display: grid;
+        gap: 6px;
+      }
+
+      input,
+      button {
+        min-height: 38px;
+        padding: 8px;
+        box-sizing: border-box;
+      }
+
+      button {
+        align-self: end;
+        border: 0;
+        border-radius: 6px;
+        background: #3157d5;
+        color: white;
+        cursor: pointer;
+      }
+
+      .card {
+        min-height: 140px;
+        padding: 18px;
+        border-radius: 10px;
+        background: white;
+        box-shadow: 0 2px 10px rgba(23, 43, 77, 0.08);
+      }
+
+      .card h2 {
+        margin-top: 0;
+        font-size: 18px;
+      }
+
+      pre {
+        max-height: 280px;
+        overflow: auto;
+        white-space: pre-wrap;
+        font-size: 13px;
+      }
+
+      #status {
+        min-height: 24px;
+      }
+    </style>
   </head>
   <body>
-    <h1>Oura API</h1>
-    <p>below are some useful links</p>
-    <ul>
-    <li><a href = "https://dev.to/jajera/setting-up-github-pages-with-github-actions-2o72">How to use git pages</a></li>
-    <li><a href = "https://builtin.com/software-engineering-perspectives/github-pages">How to set up git pages</a></li>
-    <li><a href = "https://cloud.ouraring.com/v2/docs">Oura Documentation</a></li>
-    <li><a href = "https://openwearables.io/blog/oura-api-accessing-ring-data-sleep-hrv-readiness?scrlybrkr=843a29fe">Open Wearbles 1</a></li>
-    <li><a href = "https://openwearables.io/blog/how-to-use-oura-ring-data-in-your-app">Open Wearbles 2: How to use Oura API</a> </li>
-    </ul>
-    
+    <nav aria-label="Main navigation">
+      <a href="index.html" aria-current="page">Dashboard</a>
+      <a href="privacy.html">Privacy</a>
+      <a href="terms.html">Terms</a>
+    </nav>
 
+    <main>
+      <h1>Oura Health Dashboard</h1>
+
+      <section class="controls" aria-label="Oura date range">
+        <label>
+          Start date
+          <input id="start-date" type="date">
+        </label>
+        <label>
+          End date
+          <input id="end-date" type="date">
+        </label>
+        <button id="load-data" type="button">Load Oura data</button>
+      </section>
+
+      <p id="status" role="status"></p>
+
+      <section class="cards">
+        <article class="card">
+          <h2>Daily sleep</h2>
+          <pre id="daily-sleep">No data loaded.</pre>
+        </article>
+        <article class="card">
+          <h2>Daily activity</h2>
+          <pre id="daily-activity">No data loaded.</pre>
+        </article>
+        <article class="card">
+          <h2>Daily readiness</h2>
+          <pre id="daily-readiness">No data loaded.</pre>
+        </article>
+      </section>
+
+      <p>
+        <a href="https://cloud.ouraring.com/v2/docs">Oura API documentation</a>
+      </p>
+    </main>
+
+    <script>
+      const today = new Date();
+      const start = new Date(today);
+      start.setDate(today.getDate() - 7);
+
+      document.getElementById("end-date").value = today.toISOString().slice(0, 10);
+      document.getElementById("start-date").value = start.toISOString().slice(0, 10);
+
+      async function loadCollection(collection, targetId, query) {
+        const response = await fetch(`/api/oura/${collection}?${query}`);
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.error || `Unable to load ${collection}`);
+        }
+
+        document.getElementById(targetId).textContent =
+          Array.isArray(data) && data.length
+            ? JSON.stringify(data, null, 2)
+            : "No records found for this date range.";
+      }
+
+      async function loadOuraData() {
+        const startDate = document.getElementById("start-date").value;
+        const endDate = document.getElementById("end-date").value;
+
+        if (!startDate || !endDate) {
+          document.getElementById("status").textContent =
+            "Choose both a start date and an end date.";
+          return;
+        }
+
+        if (startDate > endDate) {
+          document.getElementById("status").textContent =
+            "Start date must not be after end date.";
+          return;
+        }
+
+        const query = new URLSearchParams({
+          start_date: startDate,
+          end_date: endDate,
+        });
+
+        document.getElementById("status").textContent = "Loading Oura data...";
+
+        try {
+          await Promise.all([
+            loadCollection("daily_sleep", "daily-sleep", query),
+            loadCollection("daily_activity", "daily-activity", query),
+            loadCollection("daily-readiness", "daily-readiness", query),
+          ]);
+          document.getElementById("status").textContent = "Oura data loaded.";
+        } catch (error) {
+          document.getElementById("status").textContent = error.message;
+        }
+      }
+
+      document.getElementById("load-data").addEventListener("click", loadOuraData);
+    </script>
   </body>
 </html>

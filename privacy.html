@@ -1,8 +1,64 @@
-<!DOCTYPE HTML>
-<head>
-  <title>privacy</title>
-</head>
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Privacy Policy</title>
+    <style>
+      body {
+        max-width: 760px;
+        margin: 0 auto;
+        padding: 24px;
+        font-family: Arial, sans-serif;
+        line-height: 1.6;
+        color: #172b4d;
+      }
+
+      nav {
+        display: flex;
+        gap: 18px;
+        margin-bottom: 32px;
+      }
+
+      nav a {
+        color: #3157d5;
+        font-weight: 700;
+      }
+    </style>
+  </head>
   <body>
-    <h1>This is the privacy page</h1>
+    <nav aria-label="Main navigation">
+      <a href="index.html">Dashboard</a>
+      <a href="privacy.html" aria-current="page">Privacy</a>
+      <a href="terms.html">Terms</a>
+    </nav>
+
+    <main>
+      <h1>Privacy Policy</h1>
+      <p>
+        This dashboard requests Oura health data only for the date range selected
+        by the user. The access token remains on the server and is never included
+        in page source or browser requests.
+      </p>
+
+      <h2>Data handling</h2>
+      <p>
+        Oura data is requested through the server and displayed in the browser.
+        This project does not intentionally store Oura records or access tokens
+        in a database unless a future implementation explicitly adds storage.
+      </p>
+
+      <h2>Third-party services</h2>
+      <p>
+        Data is retrieved from Oura Cloud using the Oura API. Oura's handling of
+        account data is governed by Oura's own privacy policy and terms.
+      </p>
+
+      <h2>Questions</h2>
+      <p>
+        Users should only connect accounts they are authorized to access and
+        should revoke API access if they no longer consent to its use.
+      </p>
+    </main>
   </body>
-</HTML>
+</html>
