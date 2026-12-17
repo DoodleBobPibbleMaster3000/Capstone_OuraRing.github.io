@@ -1,12 +1,16 @@
 # Oura API Project
 
-A GitHub Pages project containing resources for learning about the Oura API and a reusable Python client for Oura API v2.
+A GitHub Pages project containing a three-page Oura health dashboard and a reusable Python client for Oura API v2.
 
-## Website
+## Pages
 
-The `index.html` page provides a collection of links to Oura API documentation, GitHub Pages guides, and articles about using wearable health data.
+- `index.html` displays sleep, activity, and readiness data in a selected date range.
+- `privacy.html` describes the project's data handling.
+- `terms.html` describes the project's terms of use.
 
-## Python client
+GitHub Pages serves the HTML files as a static site. Because GitHub Pages cannot execute Python or protect API credentials, Oura API requests run through `app.py` on a Python server.
+
+## Python backend
 
 `Oura.py` provides helpers for:
 
@@ -17,70 +21,48 @@ The `index.html` page provides a collection of links to Oura API documentation, 
 - Raising a descriptive `OuraAPIError` for unsuccessful HTTP responses
 - Using sandbox mode
 
-### Requirements
+## Requirements
 
 - Python 3.10 or newer
-- The `requests` package
+- Flask and the Oura client dependencies
 
-Install the dependency:
+Install dependencies:
 
 ```bash
-python -m pip install requests
+python -m pip install -r requirements.txt
 ```
 
-### Configuration
+## Configuration
 
-Create an access token in the Oura developer platform, then set it as an environment variable:
+Create an access token in the Oura developer platform, then set it only on the server:
 
 ```bash
 export OURA_ACCESS_TOKEN="your-access-token"
+python app.py
 ```
 
 On Windows PowerShell:
 
 ```powershell
 $env:OURA_ACCESS_TOKEN="your-access-token"
+python app.py
 ```
 
-You can also pass the token directly:
+Open `http://127.0.0.1:5000/`. Do not place the access token in HTML or JavaScript.
 
-```python
-oura = OuraClient(access_token="your-access-token")
-```
+The backend currently exposes:
 
-### Usage
+- `/api/oura/daily_sleep`
+- `/api/oura/daily_activity`
+- `/api/oura/daily_readiness`
+- `/api/oura/daily_spo2`
+- `/api/oura/daily_stress`
 
-Use the client as a context manager to make sure the HTTP session is closed:
+Each route accepts `start_date` and `end_date` query parameters in `YYYY-MM-DD` format.
 
-```python
-from Oura import OuraClient
+## Security
 
-with OuraClient() as oura:
-    for sleep_record in oura.iter_collection(
-        "sleep",
-        start_date="2026-01-01",
-        end_date="2026-01-07",
-    ):
-        print(sleep_record)
-```
-
-Fetch a single page from a collection:
-
-```python
-page = oura.collection("daily_sleep", start_date="2026-01-01", end_date="2026-01-07")
-```
-
-Fetch a single document:
-
-```python
-document = oura.document("sleep", "document-id")
-```
-
-To use the Oura sandbox, initialize the client with `sandbox=True`.
-
-### Security
-
-Do not commit access tokens or add them directly to source files. Keep secrets in environment variables or another secure secret store.
+Do not commit access tokens or add them directly to source files. Keep secrets in environment variables or another secure secret store. Deploy behind HTTPS and restrict server access as appropriate before making the application public.
 
 ## Resources
 

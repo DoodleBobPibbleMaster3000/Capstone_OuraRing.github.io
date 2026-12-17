@@ -48,6 +48,17 @@ def html_page(filename: str):
 
 @app.route("/api/oura/<collection>")
 def oura_collection(collection: str):
+    getters = {
+        "daily_sleep": lambda client: client.get_daily_sleep,
+        "daily_activity": lambda client: client.get_daily_activity,
+        "daily_readiness": lambda client: client.get_daily_readiness,
+        "daily_spo2": lambda client: client.get_daily_spo2,
+        "daily_stress": lambda client: client.get_daily_stress,
+    }
+
+    if collection not in getters:
+        return jsonify({"error": f"Unsupported collection: {collection}"}), 404
+
     if not os.getenv("OURA_ACCESS_TOKEN"):
         return jsonify(
             {"error": "OURA_ACCESS_TOKEN is not configured on the server"}
@@ -55,19 +66,9 @@ def oura_collection(collection: str):
 
     start_date, end_date = parse_dates()
 
-    getters = {
-        "daily_sleep": lambda client: client.get_daily_sleep(start_date, end_date),
-        "daily_activity": lambda client: client.get_daily_activity(start_date, end_date),
-        "daily_readiness": lambda client: client.get_daily_readiness(start_date, end_date),
-        "daily_spo2": lambda client: client.get_daily_spo2(start_date, end_date),
-        "daily_stress": lambda client: client.get_daily_stress(start_date, end_date),
-    }
-
-    if collection not in getters:
-        return jsonify({"error": f"Unsupported collection: {collection}"}), 404
-
     with OuraClient() as oura:
-        return jsonify(getters[collection](oura))
+        getter = getters[collection](oura)
+        return jsonify(getter(start_date, end_date))
 
 
 if __name__ == "__main__":
