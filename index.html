@@ -183,7 +183,7 @@
           await Promise.all([
             loadCollection("daily_sleep", "daily-sleep", query),
             loadCollection("daily_activity", "daily-activity", query),
-            loadCollection("daily-readiness", "daily-readiness", query),
+            loadCollection("daily_readiness", "daily-readiness", query),
           ]);
           document.getElementById("status").textContent = "Oura data loaded.";
         } catch (error) {
